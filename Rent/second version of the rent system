@@ -1,0 +1,95 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct RentDetails {
+    char date[20];
+    char name[100];
+    float rentAmount;
+    int elecPrev, elecCurr, elecUnits;
+    float elecRate, elecCost;
+    int wjPrev, wjCurr, wjUnits;
+    float wjRate, wjCost;
+    int wjPeople; 
+    int scootyPrev, scootyCurr, scootyUnits;
+    float scootyRate, scootyCost;
+    
+    float grandTotal;
+};
+
+void saveToFile(struct RentDetails data) {
+    FILE *file;
+    file = fopen("rent_records_full.txt", "a");
+    if (file == NULL) {
+        printf("\nError opening file!\n");
+        return;
+    }
+    fprintf(file, "========================================================\n");
+    fprintf(file, "DATE: %s  |  TENANT: %s\n", data.date, data.name);
+    fprintf(file, "--------------------------------------------------------\n");
+    fprintf(file, "Base Rent: Rs. %.2f\n", data.rentAmount);
+    fprintf(file, "--------------------------------------------------------\n");
+    fprintf(file, "%-15s %-6s %-6s %-6s %-6s %-10s\n", "UTILITY", "PREV", "CURR", "UNITS", "DIV", "COST");
+    fprintf(file, "--------------------------------------------------------\n");
+    fprintf(file, "%-15s %-6d %-6d %-6d %-6s Rs. %.2f\n", "Electricity", data.elecPrev, data.elecCurr, data.elecUnits, "-", data.elecCost);
+    fprintf(file, "%-15s %-6d %-6d %-6d %-6d Rs. %.2f\n", "Water/Jeena", data.wjPrev, data.wjCurr, data.wjUnits, data.wjPeople, data.wjCost);
+    fprintf(file, "%-15s %-6d %-6d %-6d %-6s Rs. %.2f\n", "Scooty", data.scootyPrev, data.scootyCurr, data.scootyUnits, "-", data.scootyCost);
+    fprintf(file, "--------------------------------------------------------\n");
+    fprintf(file, "GRAND TOTAL: Rs. %.2f\n", data.grandTotal);
+    fprintf(file, "========================================================\n\n");
+    fclose(file);
+    printf("\n[Success] Details saved to 'rent_records_full.txt'.\n");
+}
+
+int main() {
+    struct RentDetails t;
+
+    printf("=== RENT & UTILITY BILL GENERATOR ===\n\n");
+    printf("Enter Date (e.g., 10/01/2026): ");
+    scanf("%s", t.date);
+    printf("Enter Tenant Name: ");
+    scanf(" %[^\n]s", t.name);
+    printf("Enter Base House Rent: ");
+    scanf("%f", &t.rentAmount);
+
+    printf("\n--- ELECTRICITY ---\n");
+    printf("Prev Reading: "); scanf("%d", &t.elecPrev);
+    printf("Curr Reading: "); scanf("%d", &t.elecCurr);
+    printf("Rate per Unit: "); scanf("%f", &t.elecRate);
+    t.elecUnits = t.elecCurr - t.elecPrev;
+    t.elecCost = t.elecUnits * t.elecRate;
+
+    printf("\n--- WATER & JEENA (Combined) ---\n");
+    printf("Prev Reading: "); scanf("%d", &t.wjPrev);
+    printf("Curr Reading: "); scanf("%d", &t.wjCurr);
+    printf("Rate per Unit: "); scanf("%f", &t.wjRate);
+    printf("Divide bill among how many people/flats? "); scanf("%d", &t.wjPeople);
+    
+    if(t.wjPeople <= 0) t.wjPeople = 1; 
+    t.wjUnits = t.wjCurr - t.wjPrev;
+    t.wjCost = (t.wjUnits * t.wjRate) / t.wjPeople;
+    printf("\n--- SCOOTY CHARGES ---\n");
+    printf("Prev Reading: "); scanf("%d", &t.scootyPrev);
+    printf("Curr Reading: "); scanf("%d", &t.scootyCurr);
+    printf("Rate per Unit: "); scanf("%f", &t.scootyRate);
+    t.scootyUnits = t.scootyCurr - t.scootyPrev;
+    t.scootyCost = t.scootyUnits * t.scootyRate;
+    t.grandTotal = t.rentAmount + t.elecCost + t.wjCost + t.scootyCost;
+    printf("\n\n");
+    printf("========================================================\n");
+    printf("                 OFFICIAL RENT RECEIPT                  \n");
+    printf("========================================================\n");
+    printf(" Date: %s\n", t.date);
+    printf(" Name: %s\n", t.name);
+    printf("--------------------------------------------------------\n");
+    printf(" %-15s %-6s %-6s %-6s %-6s %-10s\n", "UTILITY", "PREV", "CURR", "UNITS", "DIV", "COST");
+    printf("--------------------------------------------------------\n");
+    printf(" %-15s %-6d %-6d %-6d %-6s Rs. %.2f\n", "Electricity", t.elecPrev, t.elecCurr, t.elecUnits, "-", t.elecCost);
+    printf(" %-15s %-6d %-6d %-6d %-6d Rs. %.2f\n", "Water/Jeena", t.wjPrev, t.wjCurr, t.wjUnits, t.wjPeople, t.wjCost);
+    printf(" %-15s %-6d %-6d %-6d %-6s Rs. %.2f\n", "Scooty", t.scootyPrev, t.scootyCurr, t.scootyUnits, "-", t.scootyCost);
+    printf("--------------------------------------------------------\n");
+    printf(" BASE RENT:                                  Rs. %.2f\n", t.rentAmount);
+    printf(" TOTAL PAYABLE:                              Rs. %.2f\n", t.grandTotal);
+    printf("========================================================\n");
+    saveToFile(t);
+    return 0;
+}
